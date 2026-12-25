@@ -51,6 +51,31 @@ class InsideSparkTest {
                 + "names.domain_unicode('xn--mgbh0fb.com'), names.domain_problem('my shop.com'), names.domain_arab_country('مثال.السعودية')"));
     }
 
+    /** What https://arabyhost.com/en/guides/apache-spark-domain-names/ says. */
+    @Test
+    void theExamplesOfTheDocumentationAreRight() {
+        String[][] table = {{"registrable_domain", "shop.example.co.uk", "example.co.uk"}, {"registrable_domain", "shop.example.com.eg", "example.com.eg"},
+            {"registry_domain", "arabyhost.github.io", "github.io"}, {"public_suffix", "shop.example.co.uk", "co.uk"},
+            {"public_suffix", "shop.example.com.eg", "com.eg"}, {"domain_from", "sales@www.example.com", "example.com"},
+            {"domain_ascii", "مثال.com", "xn--mgbh0fb.com"}, {"domain_unicode", "xn--mgbh0fb.com", "مثال.com"},
+            {"domain_problem", "my shop.com", "\" \" is not allowed in a name"}, {"domain_arab_country", "bank.com.eg", "EG"},
+            {"registrable_domain", "server.office.lan", "office.lan"}, {"registrable_domain", "https://192.168.1.10/a", "null"}};
+        for (String[] row : table) {
+            assertEquals(Arrays.asList("[" + row[2] + "]"), rows("SELECT names." + row[0] + "('" + row[1] + "')"), row[0] + " " + row[1]);
+        }
+        spark.sql("SELECT * FROM VALUES ('https://www.example.com/a'), ('http://blog.example.com/'), ('https://example.net/') AS t (referrer)")
+            .createOrReplaceTempView("clicks");
+        spark.sql("SELECT * FROM VALUES ('One', 'info@mail.example.com'), ('Two', 'sales@example.org') AS t (name, email)")
+            .createOrReplaceTempView("customers");
+        assertEquals(Arrays.asList("[One,2]"), rows("SELECT c.name, count(*) AS visits FROM clicks AS v JOIN customers AS c "
+            + "ON names.registrable_domain(v.referrer) = names.registrable_domain(c.email) GROUP BY c.name"));
+        assertEquals(Arrays.asList("[xn--mgbh0fb.com]"), rows("SELECT DISTINCT names.domain_ascii(names.registrable_domain(link)) AS domain "
+            + "FROM VALUES ('https://www.مثال.com/'), ('info@xn--mgbh0fb.com') AS t (link)"));
+        assertEquals(Arrays.asList("[shop,there is no dot in it]"), rows("SELECT name, names.domain_problem(name) AS problem "
+            + "FROM VALUES ('shop'), ('example.com') AS t (name) WHERE names.domain_problem(name) IS NOT NULL"));
+        assertEquals(Arrays.asList("[null]"), rows("SELECT parse_url('sales@example.com', 'HOST')"));
+    }
+
     /** With and without the code that Apache Spark generates, and on a table that is too big for one step. */
     @Test
     void givesTheSameAnswersInEveryWayOfRunning() {

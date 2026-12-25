@@ -11,7 +11,7 @@
 
   <name>Domain Names for Apache Spark</name>
   <description>SQL functions for links, email addresses and domain names: the registrable domain, the public suffix, Punycode both ways.</description>
-  <url>https://arabyhost.com/en/guides/extract-domain-from-url/</url>
+  <url>https://arabyhost.com/en/guides/apache-spark-domain-names/</url>
   <licenses>
     <license>
       <name>MIT</name>

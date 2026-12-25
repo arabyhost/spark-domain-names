@@ -84,8 +84,8 @@ and 4.3, then in PySpark, and through Spark Connect for 4.1 and 4.3.
 
 ## Who makes this
 
-[ArabyHost](https://arabyhost.com/en/), a web host and domain seller in Cairo. The [guide](https://arabyhost.com/en/guides/extract-domain-from-url/)
-has longer examples. The same rules for PostgreSQL are in [pg-domain-names](https://github.com/arabyhost/pg-domain-names).
+[ArabyHost](https://arabyhost.com/en/), a web host and domain seller in Cairo. The [page of the
+library](https://arabyhost.com/en/guides/apache-spark-domain-names/) has longer examples. The same rules for PostgreSQL are in [pg-domain-names](https://github.com/arabyhost/pg-domain-names).
 The library is written and tested with the help of an AI assistant. Questions and faults: open an issue here.
 
 MIT License. The Public Suffix List in the jar is under the Mozilla Public License 2.0.
